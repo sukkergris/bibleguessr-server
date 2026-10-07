@@ -17,7 +17,8 @@ apt install -y \
   docker.io \
   docker-cli \
   certbot \
-  openssh-server
+  openssh-server \
+  sqlite3
 
 "$(dirname "$0")/../programs/task.arm.installer.sh"
 
