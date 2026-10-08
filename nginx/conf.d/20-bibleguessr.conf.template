@@ -69,12 +69,6 @@ server {
         proxy_send_timeout 1h;
     }
 
-    location = /sitemap.xml {
-        limit_req zone=api_limit burst=20 nodelay;
-        limit_req_status 429;
-        include includes/proxy-webapi.conf;
-    }
-
     set $site_root /usr/share/nginx/html;
 
     include includes/static-assets.conf;

@@ -84,6 +84,8 @@ main() {
     # Static frontend
     check "SPA root"                         "<!doctype" "$(req "$base/")"
     check "SPA client route"                 "<!doctype" "$(req "$base/some/route")"
+    check "/sitemap.xml is static"           "<urlset" "$(req "$base/sitemap.xml")"
+    check "/sitemap.xml sends no-cache"      "cache-control: no-cache" "$(headers "$base/sitemap.xml")"
     asset="$(docker exec "$SUT" ls /usr/share/nginx/html/assets | head -n1)"
     check "asset served"                     "200" "$(code "$base/assets/$asset")"
     check "asset cached as immutable"        "public, immutable" "$(headers "$base/assets/$asset")"
@@ -97,7 +99,6 @@ main() {
     check "/api/ sends no-cache"             "cache-control: no-cache" "$(headers "$base/api/books")"
     check "/api/*.php goes to API, not tarpit" "uri=/api/x.php" "$(req "$base/api/x.php")"
     check "/api/healthz"                     "uri=/api/healthz " "$(req "$base/api/healthz")"
-    check "/sitemap.xml goes to API"         "uri=/sitemap.xml " "$(req "$base/sitemap.xml")"
     check "/hubs/ keeps prefix"              "uri=/hubs/game " \
         "$(req -H 'Upgrade: websocket' -H 'Connection: Upgrade' "$base/hubs/game")"
     check "/hubs/ forwards Upgrade"          "upgrade=websocket connection=upgrade" \
