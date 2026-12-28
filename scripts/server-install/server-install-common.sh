@@ -18,9 +18,10 @@ apt install -y \
   docker-cli \
   certbot \
   openssh-server \
-  sqlite3
+  sqlite3 \
+  fzf
 
-"$(dirname "$0")/../programs/task.arm.installer.sh"
+"$(dirname "$0")/../programs/task.installer.sh"
 
 "$(dirname "$0")/../programs/neovim.installer.sh"
 
