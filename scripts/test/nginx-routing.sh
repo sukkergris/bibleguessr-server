@@ -135,8 +135,8 @@ main() {
     codes=""
     for i in $(seq 1 8); do codes+="$(code -X POST "$base/hubs/game") "; done
     check "hub is not rate limited"          "200 200 200 200 200 200 200 200 " "$codes"
-    codes=""
-    for i in $(seq 1 25); do codes+="$(code "$base/api/rooms") "; done
+    # One curl for all 25: a docker exec per request is slower than the limit.
+    codes="$(code "$base/api/rooms?n=[1-25]")"
     check "api limit eventually returns 429" "429" "$codes"
 
     # Vaultwarden
