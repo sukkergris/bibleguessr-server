@@ -1,5 +1,10 @@
 version: '3'
 
+vars:
+  # Period to look at, e.g. task security:nginx:errors SINCE=24h
+  SINCE: '{{.SINCE | default "1h"}}'
+  NGINX: bibleguessr-production-nginx-1
+
 tasks:
   nginx:
     cmds: 
@@ -8,9 +13,28 @@ tasks:
     cmds:
       - journalctl CONTAINER_NAME=bibleguessr-production-nginx-1 -o cat --since "1 hour ago" | awk '{print $1}' | sort -u
   nginx:top-ips:
-    desc: Requests per IP in the last hour, most active first
+    desc: "Requests per IP, most active first (last hour, or SINCE=24h)"
+    silent: true
     cmds:
-      - journalctl CONTAINER_NAME=bibleguessr-production-nginx-1 -o cat --since "1 hour ago" | awk '{print $1}' | sort | uniq -c | sort -rn | head -20
+      - |
+        docker logs --since {{.SINCE}} {{.NGINX}} 2>/dev/null |
+          awk '$1 == "SECURITY_EVENT:" { print $2; next } $1 ~ /^[0-9a-f.:]+$/ { print $1 }' |
+          sort | uniq -c | sort -rn | head -20
+  nginx:tarpit:
+    desc: "Requests caught by the tarpit (last hour, or SINCE=24h)"
+    silent: true
+    cmds:
+      - docker logs --since {{.SINCE}} {{.NGINX}} 2>/dev/null | grep '^SECURITY_EVENT' || echo "Nothing in the last {{.SINCE}}"
+  nginx:errors:
+    desc: "Errors from nginx itself (last hour, or SINCE=24h)"
+    silent: true
+    cmds:
+      - docker logs --since {{.SINCE}} {{.NGINX}} 2>&1 >/dev/null | grep -E '\[(error|crit|alert|emerg)\]' || echo "Nothing in the last {{.SINCE}}"
+  nginx:5xx:
+    desc: "Requests answered with a 5xx server error (last hour, or SINCE=24h)"
+    silent: true
+    cmds:
+      - docker logs --since {{.SINCE}} {{.NGINX}} 2>/dev/null | grep -E '" 5[0-9]{2} ' || echo "Nothing in the last {{.SINCE}}"
   api:
     desc: Tail the webapi container log
     cmds:
