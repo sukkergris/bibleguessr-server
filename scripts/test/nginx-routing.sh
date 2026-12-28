@@ -93,6 +93,12 @@ main() {
     check "HTTP redirects to HTTPS"          "301" \
         "$(docker exec "$CLI" curl -s -o /dev/null -w '%{http_code}' -H "Host: ${DOMAIN}" "http://${SUT}/")"
 
+    # Tarpit: scanners get the decoy file, slowly
+    check "tarpit serves the decoy"          "Decoy served slowly" "$(req -m 2 "$base/.env")"
+    check "tarpit catches *.php"             "200" "$(req -m 2 -o /dev/null -w '%{http_code}' "$base/x.php")"
+    check "tarpit is slow"                   "28" \
+        "$(req -m 2 -o /dev/null "$base/.env"; echo $?)"
+
     # API routing: prefixes are passed through unchanged
     check "/api/ keeps prefix"               "uri=/api/translations " "$(req "$base/api/translations")"
     check "/api/ passes query string"        "uri=/api/verses/lookup?ref=x " "$(req "$base/api/verses/lookup?ref=x")"
