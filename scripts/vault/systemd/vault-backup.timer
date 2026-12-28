@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Vaultwarden every day
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+# Catch up after boot if the server was off at that time
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up Vaultwarden
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# @PROJECT_ROOT@ is filled in by scripts/vault/install-backup-timer.sh
+ExecStart=@PROJECT_ROOT@/scripts/vault/backup.sh
+TimeoutStartSec=15min
+Nice=10

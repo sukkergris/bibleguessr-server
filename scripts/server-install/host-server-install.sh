@@ -30,5 +30,8 @@ enable_unit_if_present ufw.service
 enable_unit_if_present certbot.timer
 systemctl status certbot.timer --no-pager || true
 
+# Back up Vaultwarden every day
+"$(dirname "$0")/../vault/install-backup-timer.sh"
+
 echo "Site Fleet CMS server base install complete"
 

@@ -15,3 +15,14 @@ tasks:
     desc: "(Run on server) List Vaultwarden backups"
     cmds:
       - ls -lh "{{.BACKUP_DIR}}"
+
+  backup:schedule:
+    desc: "(Run on server) Install the systemd timer for daily backups"
+    cmds:
+      - ./scripts/vault/install-backup-timer.sh
+
+  backup:status:
+    desc: "(Run on server) Show the next scheduled backup and the latest log"
+    cmds:
+      - systemctl list-timers vault-backup.timer --no-pager
+      - journalctl -u vault-backup.service -n 20 --no-pager
