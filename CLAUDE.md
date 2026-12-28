@@ -42,7 +42,7 @@ Routing in `20-bibleguessr.conf.template`:
 - The SPA is baked into the nginx image at `/usr/share/nginx/html` (`$site_root`). `location /` falls back to `index.html` for client routes. `/assets/` (Vite's hashed output) 404s on misses and is cached as `immutable`. `/sitemap.xml` is a static file from the frontend build (`static-assets.conf`, `no-cache`).
 - `/api/` and `/hubs/` proxy to `$api_upstream` (`http://bibleguessr-api:8080`, defined with `map` in `upstreams.conf` so DNS is resolved per request). **Never strip the `/api/` or `/hubs/` prefix**: the API maps them itself and has no path base or CORS, so it must share the frontend's origin.
 - `/api/` is limited by `api_limit`; the email-sending POSTs (`/api/reports`, `/api/abuse-reports`, `/api/bug-reports`) also by `report_limit`. `/hubs/` (SignalR, WebSocket-only) has no `limit_req` and 1h timeouts. `/api/healthz` is unlimited and not logged.
-- No CDN is in front, so rate limits key on `$binary_remote_addr` and `proxy-params.conf` **overwrites** `X-Forwarded-For` with `$remote_addr` (appending would let clients inject addresses).
+- `bibleguessr.uk` is behind Cloudflare; the vault is not. `includes/real-ip.conf` sets `$remote_addr` from `CF-Connecting-IP`, but only for connections from Cloudflare's ranges. Rate limits key on `$binary_remote_addr`, and `proxy-params.conf` **overwrites** `X-Forwarded-For` with `$remote_addr` (appending would let clients inject addresses).
 - Never log request bodies. Query strings are logged on purpose (they carry no verse text).
 
 Let's Encrypt certs are expected at `/etc/letsencrypt/live/<domain>/`, and the ACME webroot is `/var/www/letsencrypt_challenges`.

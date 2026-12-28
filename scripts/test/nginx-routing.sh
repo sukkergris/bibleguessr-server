@@ -38,6 +38,10 @@ start_containers() {
         -p /cfg/ -c /cfg/nginx.conf -g 'daemon off;' >/dev/null
     docker cp "${PROJECT_ROOT}/nginx/." "$SUT:/cfg/"
     docker cp -L "${PROJECT_ROOT}/development/letsencrypt/." "$SUT:/etc/letsencrypt/"
+    # The mock API's container also plays Cloudflare: trust its address.
+    CF_IP="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$API")"
+    docker exec "$API" sh -c "echo 'set_real_ip_from ${CF_IP};' > /tmp/99-test-cloudflare.conf"
+    docker cp "$API:/tmp/99-test-cloudflare.conf" - | docker cp - "$SUT:/cfg/conf.d/"
     docker start "$SUT" >/dev/null
 
     docker run -d --name "$CLI" --network "$NET" --entrypoint sleep nginx:1.31.6-alpine 300 >/dev/null
@@ -48,6 +52,8 @@ req() {
     docker exec "$CLI" curl -sk --http1.1 \
         --connect-to "${DOMAIN}:443:${SUT}:443" --connect-to "${VAULT_DOMAIN}:443:${SUT}:443" "$@"
 }
+# Like req, but from the container that nginx trusts as Cloudflare.
+cf_req() { docker exec "$API" curl -sk --http1.1 --connect-to "${DOMAIN}:443:${SUT}:443" "$@"; }
 code() { req -o /dev/null -w '%{http_code}' "$@"; }
 headers() { req -D - -o /dev/null "$@" | tr '[:upper:]' '[:lower:]'; }
 
@@ -114,6 +120,12 @@ main() {
     client_ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$CLI")"
     check "X-Forwarded-For cannot be spoofed" "xff=${client_ip} " \
         "$(req -H 'X-Forwarded-For: 6.6.6.6' "$base/api/books")"
+    check "visitor IP is taken from Cloudflare" "xff=203.0.113.7 " \
+        "$(cf_req -H 'CF-Connecting-IP: 203.0.113.7' "$base/api/books")"
+    check "CF-Connecting-IP from others is ignored" "xff=${client_ip} " \
+        "$(req -H 'CF-Connecting-IP: 203.0.113.7' "$base/api/books")"
+    check "bad-guys works behind Cloudflare" "302" \
+        "$(cf_req -o /dev/null -w '%{http_code}' -H 'CF-Connecting-IP: 185.177.72.11' "$base/")"
     check "X-Forwarded-Proto is https"       "proto=https" "$(req "$base/api/books")"
 
     # Rate limits
