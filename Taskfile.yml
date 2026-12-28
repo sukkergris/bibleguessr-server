@@ -15,3 +15,5 @@ includes:
     taskfile: ./Taskfile.Letsencrypt.yml
   security:
     taskfile: ./Taskfile.Security.yml
+  vault:
+    taskfile: ./Taskfile.Vault.yml

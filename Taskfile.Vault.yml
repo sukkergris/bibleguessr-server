@@ -1,0 +1,17 @@
+version: '3'
+
+vars:
+  BACKUP_DIR: '{{.VAULT_BACKUP_DIR | default "/root/backups/vaultwarden"}}'
+
+tasks:
+  backup:
+    desc: "(Run on server) Back up Vaultwarden without stopping it"
+    env:
+      VAULT_BACKUP_DIR: '{{.BACKUP_DIR}}'
+    cmds:
+      - ./scripts/vault/backup.sh
+
+  backup:list:
+    desc: "(Run on server) List Vaultwarden backups"
+    cmds:
+      - ls -lh "{{.BACKUP_DIR}}"
