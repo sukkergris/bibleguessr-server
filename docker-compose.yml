@@ -42,7 +42,7 @@ services:
   vaultwarden:
     depends_on:
       - nginx
-    image: docker.io/vaultwarden/server:${VAULTWARDEN_VERSION:-latest}
+    image: docker.io/vaultwarden/server:${VAULTWARDEN_VERSION:-1.38.0}
     # Kept in a subfolder: env/*.env are all sourced by process_templates, and
     # vaultwarden's DOMAIN would clash with the one in env/nginx.env.
     env_file:
