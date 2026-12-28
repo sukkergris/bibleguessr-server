@@ -21,6 +21,10 @@ apt install -y \
   sqlite3 \
   fzf
 
+# Reload nginx after each certificate renewal
+install -D -m 755 "$(dirname "$0")/../certs/hooks/reload-nginx.sh" \
+  /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+
 "$(dirname "$0")/../programs/task.installer.sh"
 
 "$(dirname "$0")/../programs/neovim.installer.sh"

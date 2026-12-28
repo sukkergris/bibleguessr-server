@@ -22,21 +22,21 @@ tasks:
     interactive: true
 
   certbot:dry-run:3.1-kfk:
-    desc: "(3.1) Dry run for kforkode.dk (+ www)"
+    desc: "(3.1) Dry run for kforkode.dk (+ www + squidex)"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d kforkode.dk -d www.kforkode.dk --dry-run
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name kforkode.dk -d kforkode.dk -d www.kforkode.dk -d squidex.kforkode.dk --dry-run
     interactive: true
 
   certbot:dry-run:3.2-vault.kfk:
-    desc: "(3.2) Dry run for vault.kforkode.dk (+ www)"
+    desc: "(3.2) Dry run for vault.kforkode.dk"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d vault.kforkode.dk -d www.vault.kforkode.dk --dry-run
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name vault.kforkode.dk -d vault.kforkode.dk --dry-run
     interactive: true
 
   certbot:dry-run:3.3-bibgssr:
     desc: "(3.3) Dry run for bibleguessr.uk (+ www)"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d bibleguessr.uk -d www.bibleguessr.uk --dry-run
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name bibleguessr.uk -d bibleguessr.uk -d www.bibleguessr.uk --dry-run
     interactive: true
 
   certbot:issue:4-all:
@@ -48,21 +48,21 @@ tasks:
     interactive: true
 
   certbot:issue:4.1-kfk:
-    desc: "(4.1) Dry run for kforkode.dk (+ www)"
+    desc: "(4.1) Issue certificate for kforkode.dk (+ www + squidex)"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d kforkode.dk -d www.kforkode.dk 
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name kforkode.dk -d kforkode.dk -d www.kforkode.dk -d squidex.kforkode.dk --keep-until-expiring
     interactive: true
 
   certbot:issue:4.2-vault.kfk:
-    desc: "(4.2) Dry run for vault.kforkode.dk (+ www)"
+    desc: "(4.2) Issue certificate for vault.kforkode.dk"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d vault.kforkode.dk -d www.vault.kforkode.dk
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name vault.kforkode.dk -d vault.kforkode.dk --keep-until-expiring
     interactive: true
 
   certbot:issue:4.3-bibgssr:
-    desc: "(4.3) Dry run for bibleguessr.uk (+ www)"
+    desc: "(4.3) Issue certificate for bibleguessr.uk (+ www)"
     cmds:
-      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges -d bibleguessr.uk -d www.bibleguessr.uk
+      - sudo certbot certonly --webroot -w /var/www/letsencrypt_challenges --cert-name bibleguessr.uk -d bibleguessr.uk -d www.bibleguessr.uk --keep-until-expiring
     interactive: true
 
   certbot:5-verify-certs:
